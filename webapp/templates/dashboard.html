@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Assistant - Single Panel Terminal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="matrix-theme">
+    <canvas id="matrix-canvas"></canvas>
+    
+    <div class="main-container single-panel">
+        <header class="terminal-header">
+            <h1>[ SYSTEM TERMINAL - ACTIVE ]</h1>
+            <div id="auth-status" class="status-badge yellow">INITIALIZING WEBCAM...</div>
+        </header>
+
+        <!-- Hidden canvas for capturing video frames for authentication -->
+        <video id="webcam-feed" autoplay playsinline style="display:none;"></video>
+        <canvas id="frame-capture" style="display:none;"></canvas>
+
+        <!-- Central Focused Chat Container -->
+        <main class="chat-panel">
+            <div id="chat-window" class="chat-window">
+                <div class="system-msg">System: Initializing authentication scan... Please look at the camera.</div>
+            </div>
+
+            <div class="input-controls">
+                <button id="mic-btn" class="term-btn mic-btn" disabled>HOLD TO TALK</button>
+                <input type="text" id="text-input" placeholder="Authentication required to send messages..." disabled />
+                <button id="send-btn" class="term-btn" disabled>SEND</button>
+            </div>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='matrix-rain.js') }}"></script>
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

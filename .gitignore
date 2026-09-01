@@ -1,0 +1,9 @@
+LCC_FASD/
+Humans/
+*.caffemodel
+*.dat
+*.pkl
+*.pyc
+__pycache__/
+assistant.db
+New folder/

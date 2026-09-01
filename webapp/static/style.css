@@ -1,0 +1,235 @@
+/* Base Reset and Matrix Aesthetics */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body.matrix-theme {
+    background-color: #0d0d0d;
+    color: #00ff66;
+    font-family: 'Courier New', Courier, monospace;
+    overflow-x: hidden;
+    height: 100vh;
+}
+
+#matrix-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 0;
+    opacity: 0.15;
+    pointer-events: none;
+}
+
+/* Structural Dashboard Layout */
+.dashboard-wrapper {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    padding: 15px;
+    gap: 15px;
+}
+
+.terminal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(0, 20, 0, 0.85);
+    border: 1px solid #00ff66;
+    padding: 12px 20px;
+    box-shadow: 0 0 10px rgba(0, 255, 102, 0.3);
+}
+
+.glow-text {
+    font-size: 1.2rem;
+    letter-spacing: 1.5px;
+    text-shadow: 0 0 8px #00ff66;
+}
+
+/* Status Badges */
+.status-badge {
+    font-weight: bold;
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+}
+
+.status-badge.yellow {
+    background-color: #332b00;
+    color: #ffcc00;
+    border: 1px solid #ffcc00;
+}
+
+.status-badge.green {
+    background-color: #003311;
+    color: #00ff66;
+    border: 1px solid #00ff66;
+}
+
+.status-badge.red {
+    background-color: #330000;
+    color: #ff3333;
+    border: 1px solid #ff3333;
+}
+
+/* Main Two-Column Panel Split */
+.dashboard-content {
+    display: flex;
+    flex: 1;
+    gap: 15px;
+    min-height: 0;
+}
+
+.panel {
+    background: rgba(0, 10, 0, 0.85);
+    border: 1px solid #00ff66;
+    box-shadow: 0 0 10px rgba(0, 255, 102, 0.2);
+    display: flex;
+    flex-direction: column;
+}
+
+.panel-header {
+    background: #002200;
+    padding: 10px;
+    border-bottom: 1px solid #00ff66;
+}
+
+.panel-header h2 {
+    font-size: 0.95rem;
+    letter-spacing: 1px;
+}
+
+/* Camera Panel Styling */
+.camera-panel {
+    width: 320px;
+    flex-shrink: 0;
+}
+
+.webcam-container {
+    position: relative;
+    width: 100%;
+    height: 240px;
+    background: #000;
+    border-bottom: 1px solid #005511;
+}
+
+#webcam-feed {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.scan-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: 2px dashed rgba(0, 255, 102, 0.4);
+    box-sizing: border-box;
+    pointer-events: none;
+}
+
+.bio-info {
+    padding: 15px;
+    font-size: 0.85rem;
+    line-height: 1.6;
+}
+
+.text-warning { color: #ffcc00; }
+.text-success { color: #00ff66; }
+.text-muted { color: #006622; }
+
+/* Center Chat Panel Styling */
+.chat-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.chat-window {
+    flex: 1;
+    padding: 15px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.system-msg {
+    color: #ffcc00;
+    font-style: italic;
+    font-size: 0.9rem;
+}
+
+.chat-msg {
+    color: #00ff66;
+    font-size: 0.95rem;
+    line-height: 1.4;
+}
+
+.msg-sender {
+    color: #00cc55;
+    font-weight: bold;
+}
+
+/* Input Controls */
+.input-controls {
+    display: flex;
+    gap: 10px;
+    padding: 12px;
+    background: #001500;
+    border-top: 1px solid #00ff66;
+}
+
+#text-input {
+    flex: 1;
+    background: #000;
+    border: 1px solid #00ff66;
+    color: #00ff66;
+    padding: 10px;
+    font-family: inherit;
+    outline: none;
+}
+
+#text-input:disabled {
+    border-color: #005511;
+    color: #005511;
+}
+
+.term-btn {
+    background: #003300;
+    border: 1px solid #00ff66;
+    color: #00ff66;
+    padding: 10px 16px;
+    font-family: inherit;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.term-btn:hover:not(:disabled) {
+    background: #00ff66;
+    color: #000;
+    box-shadow: 0 0 8px #00ff66;
+}
+
+.term-btn:disabled {
+    border-color: #005511;
+    color: #005511;
+    background: #001100;
+    cursor: not-allowed;
+}
+
+.mic-btn.recording {
+    background: #990000 !important;
+    color: #ffffff !important;
+    border-color: #ff0000 !important;
+    box-shadow: 0 0 10px #ff0000;
+}
