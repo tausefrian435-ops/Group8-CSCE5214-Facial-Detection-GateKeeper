@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GateKeeper AI — Door</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    background: #000;
+    color: #00ff41;
+    font-family: 'Courier New', monospace;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.door-screen {
+    text-align: center;
+    padding: 20px;
+    max-width: 520px;
+    width: 100%;
+}
+
+/* The welcome sign above the bell */
+.welcome-sign {
+    font-size: 20px;
+    margin-bottom: 8px;
+    text-shadow: 0 0 12px #00ff41;
+}
+.welcome-sub {
+    font-size: 13px;
+    color: #007a1f;
+    margin-bottom: 36px;
+}
+
+/* The bell button itself — big, round, easy to press */
+.bell-button {
+    width: 190px;
+    height: 190px;
+    border-radius: 50%;
+    background: rgba(0, 255, 65, 0.06);
+    border: 3px solid #00ff41;
+    color: #00ff41;
+    font-family: 'Courier New', monospace;
+    font-size: 17px;
+    font-weight: bold;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    box-shadow: 0 0 30px rgba(0, 255, 65, 0.28);
+    transition: transform 0.1s, box-shadow 0.2s, background 0.2s;
+    user-select: none;
+}
+.bell-button:hover  { background: rgba(0, 255, 65, 0.14); box-shadow: 0 0 46px rgba(0, 255, 65, 0.45); }
+.bell-button:active { transform: scale(0.95); }
+
+.bell-button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+/* Pulsing ring while the session is running */
+.bell-button.active {
+    animation: pulse 2s infinite;
+}
+@keyframes pulse {
+    0%   { box-shadow: 0 0 30px rgba(0, 255, 65, 0.28); }
+    50%  { box-shadow: 0 0 55px rgba(0, 255, 65, 0.60); }
+    100% { box-shadow: 0 0 30px rgba(0, 255, 65, 0.28); }
+}
+
+.bell-icon { font-size: 42px; display: block; margin-bottom: 8px; }
+
+/* Status line under the bell */
+.status-line {
+    margin-top: 30px;
+    font-size: 15px;
+    min-height: 24px;
+    letter-spacing: 0.04em;
+}
+.status-line.yellow { color: #ffaa00; }
+.status-line.red    { color: #ff4444; }
+.status-line.blue   { color: #00ccff; }
+
+/* What the bot last said, shown as text too (for accessibility) */
+.speech-box {
+    margin-top: 18px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: #00cc33;
+    min-height: 44px;
+    padding: 0 10px;
+}
+
+/* Small hint at the bottom */
+.hint {
+    margin-top: 26px;
+    font-size: 11.5px;
+    color: #005c17;
+    line-height: 1.6;
+}
+
+/* The camera preview — small, only visible while scanning */
+.camera-wrap {
+    margin: 0 auto 22px auto;
+    width: 190px;
+    height: 143px;
+    border: 1px solid #00ff4144;
+    border-radius: 6px;
+    overflow: hidden;
+    display: none;              /* hidden until the camera turns on */
+    background: #050505;
+}
+.camera-wrap.on { display: block; }
+#camera-feed { width: 100%; height: 100%; object-fit: cover; }
+
+/* Recording indicator for the double-tap message */
+.rec-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #ff4444;
+    margin-right: 7px;
+    animation: blink 1s infinite;
+}
+@keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.2; } }
+</style>
+</head>
+<body>
+
+<div class="door-screen">
+
+    <div class="welcome-sign">Welcome, I am Doorkeeper AI assistant prototype</div>
+    <div class="welcome-sub">GateKeeper AI &nbsp;|&nbsp; Group 8 &nbsp;|&nbsp; CSCE 5214</div>
+
+    <!-- Camera preview. Hidden until the bell is pressed, hidden again after scanning. -->
+    <div class="camera-wrap" id="camera-wrap">
+        <video id="camera-feed" autoplay muted playsinline></video>
+    </div>
+
+    <!-- The bell. Single tap starts a visit. Double tap records an extra message. -->
+    <button class="bell-button" id="bell-button">
+        <span class="bell-icon">&#9737;</span>
+        PRESS HERE
+    </button>
+
+    <div class="status-line" id="status-line">Press the bell to begin</div>
+    <div class="speech-box" id="speech-box"></div>
+
+    <div class="hint">
+        Double tap the bell at any time to record a message.<br>
+        Emergency: {{ admin_phone }} &nbsp;|&nbsp; {{ admin_email }}
+    </div>
+
+</div>
+
+<!-- Hidden canvas used to grab a still frame from the video -->
+<canvas id="frame-capture" style="display:none;"></canvas>
+
+<script>
+// The admin's details are written in by Flask so door.js can use them
+var ADMIN_NAME  = "{{ admin_name }}";
+var ADMIN_PHONE = "{{ admin_phone }}";
+var ADMIN_EMAIL = "{{ admin_email }}";
+</script>
+<script src="/static/door.js"></script>
+
+</body>
+</html>

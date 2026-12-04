@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GateKeeper AI — Admin Panel</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    background: #000;
+    color: #00ff41;
+    font-family: 'Courier New', monospace;
+    padding: 28px;
+    min-height: 100vh;
+}
+
+h1 { font-size: 21px; margin-bottom: 5px; text-shadow: 0 0 10px #00ff41; }
+.subtitle { color: #007a1f; font-size: 12.5px; }
+
+.top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 26px;
+}
+.logout {
+    color: #00ccff;
+    border: 1px solid #00ccff55;
+    padding: 6px 14px;
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    cursor: pointer;
+    background: none;
+    border-radius: 3px;
+    text-decoration: none;
+}
+.logout:hover { background: #00ccff1a; }
+
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+@media (max-width: 1000px) { .grid { grid-template-columns: 1fr; } }
+
+.panel {
+    border: 1px solid #00ff4155;
+    border-radius: 6px;
+    padding: 18px;
+    background: rgba(0,255,65,0.03);
+    margin-bottom: 22px;
+}
+.panel h2 {
+    font-size: 13.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #00cc33;
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #00ff4133;
+}
+.full-width { grid-column: 1 / -1; }
+
+/* ---------- Tables ---------- */
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+th {
+    text-align: left;
+    color: #007a1f;
+    padding: 6px 8px;
+    border-bottom: 1px solid #00ff4133;
+    font-weight: normal;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+td {
+    padding: 7px 8px;
+    border-bottom: 1px solid #00ff4111;
+    vertical-align: middle;
+}
+tr:hover td { background: rgba(0,255,65,0.04); }
+
+/* ---------- Badges ---------- */
+.badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: 11px;
+    white-space: nowrap;
+}
+.badge.waiting   { color: #ffaa00; border: 1px solid #ffaa0055; }
+.badge.replied   { color: #00ff41; border: 1px solid #00ff4155; }
+.badge.timeout   { color: #ff4444; border: 1px solid #ff444455; }
+.badge.cancelled { color: #888;    border: 1px solid #88888855; }
+.badge.approved  { color: #00ff41; border: 1px solid #00ff4155; }
+.badge.user      { color: #00ff41; border: 1px solid #00ff4155; }
+.badge.admin     { color: #00ccff; border: 1px solid #00ccff55; }
+.badge.new       { color: #00ccff; border: 1px solid #00ccff55; }
+
+/* ---------- Buttons ---------- */
+.btn {
+    background: none;
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    border-radius: 3px;
+    padding: 4px 12px;
+}
+.btn-send { border: 1px solid #00ccff55; color: #00ccff; }
+.btn-send:hover { background: #00ccff1a; }
+.btn-del { border: 1px solid #ff444455; color: #ff4444; }
+.btn-del:hover { background: #ff44441a; }
+.btn-save { border: 1px solid #00ff4155; color: #00ff41; padding: 7px 18px; font-size: 12px; }
+.btn-save:hover { background: #00ff411a; }
+
+/* ---------- Inputs ---------- */
+input[type=text] {
+    background: #000;
+    border: 1px solid #00ff4144;
+    color: #00ff41;
+    padding: 7px 10px;
+    font-family: 'Courier New', monospace;
+    font-size: 12.5px;
+    outline: none;
+    border-radius: 3px;
+    width: 100%;
+}
+input[type=text]:focus { border-color: #00ff41; }
+
+/* ---------- Settings form ---------- */
+.settings-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 14px;
+}
+@media (max-width: 800px) { .settings-row { grid-template-columns: 1fr; } }
+.field label {
+    display: block;
+    font-size: 11px;
+    color: #007a1f;
+    margin-bottom: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+.settings-note { font-size: 11.5px; color: #005c17; margin-top: 10px; line-height: 1.5; }
+.save-ok { color: #00ff41; font-size: 12px; margin-left: 12px; }
+
+/* ---------- Live notification cards ---------- */
+.notification-card {
+    border: 1px solid #00ccff55;
+    border-radius: 6px;
+    padding: 14px;
+    margin-bottom: 12px;
+    background: rgba(0,204,255,0.05);
+    display: flex;
+    gap: 16px;
+}
+.notification-card .photo {
+    width: 108px;
+    height: 108px;
+    object-fit: cover;
+    border-radius: 4px;
+    border: 1px solid #00ccff44;
+    flex-shrink: 0;
+    background: #050505;
+}
+.notification-card .details { flex: 1; min-width: 0; }
+.notification-card .visitor-name {
+    font-size: 15px;
+    color: #00ccff;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+.notification-card .row { font-size: 12.5px; margin-bottom: 4px; line-height: 1.5; }
+.notification-card .label { color: #007a1f; }
+.notification-card .extra { color: #ffaa00; }
+.notification-card .time { font-size: 11px; color: #007a1f; margin: 8px 0 10px 0; }
+.reply-row { display: flex; gap: 8px; }
+.reply-row input { border-color: #00ccff55; color: #00ccff; }
+.reply-row input:focus { border-color: #00ccff; }
+.replied-text { color: #007a1f; font-size: 12px; font-style: italic; }
+
+.empty { color: #007a1f; font-size: 13px; padding: 12px 0; }
+.count { font-size: 11px; color: #007a1f; margin-left: 8px; }
+
+/* ---------- Live indicator ---------- */
+/* A green dot that blinks every time the page pulls fresh data.
+   If this is not moving, the auto refresh is not running. */
+.live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    border: 1px solid #00ff4144;
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 11.5px;
+    color: #00ff41;
+    margin-left: 14px;
+    vertical-align: middle;
+}
+.live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #00ff41;
+    box-shadow: 0 0 8px #00ff41;
+}
+.live-dot.flash { animation: flashDot 0.5s ease-out; }
+@keyframes flashDot {
+    0%   { transform: scale(2.2); background: #ffffff; }
+    100% { transform: scale(1);   background: #00ff41; }
+}
+.live-pill.stale { border-color: #ff444455; color: #ff4444; }
+.live-pill.stale .live-dot { background: #ff4444; box-shadow: 0 0 8px #ff4444; }
+
+/* ---------- Conversation dropdown in the visitor log ---------- */
+.convo-toggle {
+    background: none;
+    border: 1px solid #00ff4144;
+    color: #00ff41;
+    font-family: 'Courier New', monospace;
+    font-size: 10.5px;
+    padding: 2px 9px;
+    cursor: pointer;
+    border-radius: 3px;
+    white-space: nowrap;
+}
+.convo-toggle:hover { background: #00ff411a; }
+
+.convo-row td {
+    background: rgba(0,255,65,0.03);
+    padding: 14px 18px;
+    border-bottom: 1px solid #00ff4133;
+}
+.convo-line { font-size: 12px; margin-bottom: 6px; line-height: 1.5; }
+.convo-line .who { display: inline-block; min-width: 78px; color: #007a1f; }
+.convo-line.bot     .what { color: #00cc33; }
+.convo-line.visitor .what { color: #00ff41; }
+.convo-line.admin   .what { color: #00ccff; }
+.convo-photo {
+    max-width: 190px;
+    border-radius: 4px;
+    border: 1px solid #00ff4133;
+    margin-bottom: 12px;
+    display: block;
+}
+.log-photo {
+    width: 42px;
+    height: 42px;
+    object-fit: cover;
+    border-radius: 3px;
+    border: 1px solid #00ff4133;
+}
+.truncate {
+    max-width: 210px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    display: inline-block;
+    vertical-align: middle;
+}
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+    <div>
+        <h1>[ GATEKEEPER AI — ADMIN PANEL ]
+            <span class="live-pill" id="live-pill">
+                <span class="live-dot" id="live-dot"></span>
+                <span id="live-text">starting...</span>
+            </span>
+        </h1>
+        <div class="subtitle">Group 8 &nbsp;|&nbsp; CSCE 5214 &nbsp;|&nbsp; Auto refresh build v2</div>
+    </div>
+    <a href="/" class="logout">DOOR SCREEN</a>
+</div>
+
+<!-- ============ LIVE DOOR NOTIFICATIONS ============ -->
+<div class="panel full-width">
+    <h2>At The Door Now <span class="count" id="notif-count">checking...</span></h2>
+    <div id="live-notifications">
+        <div class="empty">Checking for visitors...</div>
+    </div>
+</div>
+
+<!-- ============ ADMIN SETTINGS ============ -->
+<div class="panel full-width">
+    <h2>Your Details</h2>
+    <div class="settings-row">
+        <div class="field">
+            <label>Your Name</label>
+            <input type="text" id="set-name" value="{{ settings.admin_name }}" placeholder="Rian">
+        </div>
+        <div class="field">
+            <label>Emergency Phone</label>
+            <input type="text" id="set-phone" value="{{ settings.admin_phone }}" placeholder="3462566843">
+        </div>
+        <div class="field">
+            <label>Email Address</label>
+            <input type="text" id="set-email" value="{{ settings.admin_email }}" placeholder="you@example.com">
+        </div>
+    </div>
+    <button class="btn btn-save" onclick="saveSettings()">SAVE</button>
+    <span class="save-ok" id="save-ok"></span>
+    <div class="settings-note">
+        The bot uses your name when it speaks to visitors, and gives out the phone and email
+        if you do not answer within 5 minutes. Reload the door screen after changing these.
+    </div>
+</div>
+
+<div class="grid">
+
+    <!-- ============ ENROLLED FACES ============ -->
+    <!-- The rows are redrawn by JavaScript every few seconds, so a newly
+         enrolled visitor shows up without reloading the page. -->
+    <div class="panel">
+        <h2>Enrolled Faces <span class="count" id="users-count">{{ users|length }} total</span></h2>
+        <table id="users-table" {% if not users %}style="display:none;"{% endif %}>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Role</th>
+                    <th>Enrolled</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody id="users-tbody">
+                {% for user in users %}
+                <tr id="user-row-{{ user.id }}">
+                    <td>{{ user.id }}</td>
+                    <td>{{ user.name }}</td>
+                    <td><span class="badge {{ user.role }}">{{ user.role }}</span></td>
+                    <td>{{ user.enrolled_at }}</td>
+                    <td><button class="btn btn-del" onclick="deleteUser({{ user.id }}, '{{ user.name }}')">DELETE</button></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <div class="empty" id="users-empty" {% if users %}style="display:none;"{% endif %}>No faces enrolled yet.</div>
+    </div>
+
+    <!-- ============ SUMMARY ============ -->
+    <div class="panel">
+        <h2>Summary</h2>
+        <table>
+            <tbody>
+                <tr><td>Enrolled faces</td><td id="sum-users">{{ users|length }}</td></tr>
+                <tr><td>Total visits logged</td><td id="sum-total">{{ visits|length }}</td></tr>
+                <tr><td>Answered</td><td id="sum-replied">{{ visits|selectattr('status','equalto','replied')|list|length }}</td></tr>
+                <tr><td>Missed (no reply in 5 min)</td><td id="sum-timeout">{{ visits|selectattr('status','equalto','timeout')|list|length }}</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<!-- ============ VISITOR LOG ============ -->
+<div class="panel full-width">
+    <h2>Visitor Log <span class="count">one row per bell press &nbsp;|&nbsp; click SHOW to read the full conversation</span>
+        <button class="btn btn-del" style="float:right;" onclick="clearLog()">CLEAR LOG</button>
+    </h2>
+    <table id="log-table" {% if not visits %}style="display:none;"{% endif %}>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Photo</th>
+                <th>Name</th>
+                <th>Purpose</th>
+                <th>Extra Message</th>
+                <th>Your Reply</th>
+                <th>Status</th>
+                <th>Time</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody id="log-tbody">
+            {% for v in visits %}
+            <tr>
+                <td>{{ v.id }}</td>
+                <td>
+                    {% if v.photo %}
+                    <img src="{{ v.photo }}" class="log-photo" alt="">
+                    {% else %}—{% endif %}
+                </td>
+                <td>
+                    {{ v.name }}
+                    {% if v.is_new_visitor %}<br><span class="badge new">new</span>{% endif %}
+                </td>
+                <td><span class="truncate" title="{{ v.purpose or '' }}">{{ v.purpose or '—' }}</span></td>
+                <td><span class="truncate" title="{{ v.extra_message or '' }}">{{ v.extra_message or '—' }}</span></td>
+                <td><span class="truncate" title="{{ v.admin_reply or '' }}">{{ v.admin_reply or '—' }}</span></td>
+                <td><span class="badge {{ v.status }}">{{ v.status }}</span></td>
+                <td>{{ v.timestamp }}</td>
+                <td><button class="convo-toggle" onclick="toggleConvo({{ v.id }})" id="toggle-{{ v.id }}">SHOW</button></td>
+            </tr>
+
+            <!-- Hidden dropdown row holding the full conversation for this visit -->
+            <tr class="convo-row" id="convo-{{ v.id }}" style="display:none;">
+                <td colspan="9">
+                    {% if v.photo %}
+                    <img src="{{ v.photo }}" class="convo-photo" alt="Visitor photo">
+                    {% endif %}
+
+                    {% if v.conversation %}
+                        {% for line in v.conversation %}
+                        <div class="convo-line {{ line.speaker|lower }}">
+                            <span class="who">{{ line.speaker }}:</span>
+                            <span class="what">{{ line.text }}</span>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="empty">No conversation recorded for this visit.</div>
+                    {% endif %}
+
+                    {% if v.spoken_reply %}
+                    <div class="convo-line bot" style="margin-top:10px; border-top:1px solid #00ff4122; padding-top:10px;">
+                        <span class="who">SPOKEN:</span>
+                        <span class="what">{{ v.spoken_reply }}</span>
+                    </div>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <div class="empty" id="log-empty" {% if visits %}style="display:none;"{% endif %}>No visits recorded yet.</div>
+</div>
+
+<script>
+// ===================================================================
+// ADMIN PANEL JAVASCRIPT
+// ===================================================================
+
+var ADMIN_PASSWORD = '{{ password }}';
+
+// A fingerprint of the cards currently on screen. We compare the WHOLE
+// content of each visit, not just the ID list.
+//
+// This matters because the card is created the moment the bell is pressed,
+// which is BEFORE the visitor has said why they are here. The purpose and
+// any extra messages arrive a few seconds later on the same visit. If we
+// only compared IDs, nothing would look different and the card would never
+// pick up the new information.
+var drawnSignature = null;
+
+// isTyping is kept only so the table refresh lower down knows to hold off.
+// The cards themselves no longer need it, because we save and restore
+// whatever the admin has typed whenever we redraw.
+var isTyping = false;
+
+
+// ---------- Live door notifications ----------
+
+function pollNotifications() {
+    fetch('/api/admin/live_notifications')
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+            var container = document.getElementById('live-notifications');
+            var countSpan = document.getElementById('notif-count');
+
+            // --- Nobody at the door ---
+            if (!data.visits || data.visits.length === 0) {
+                countSpan.textContent = 'nobody waiting';
+                if (drawnSignature !== 'empty') {
+                    container.innerHTML = '<div class="empty">Nobody at the door right now.</div>';
+                    drawnSignature = 'empty';
+                }
+                return;
+            }
+
+            // Show only the most recent visitor at the door. The full history
+            // stays in the Visitor Log below, so there is no point repeating it.
+            var latest = data.visits[0];
+            for (var m = 1; m < data.visits.length; m++) {
+                if (data.visits[m].id > latest.id) latest = data.visits[m];
+            }
+            data.visits = [latest];
+
+            countSpan.textContent = 'latest visitor';
+
+            // --- Has anything actually changed? ---
+            // Include everything shown on the card, so a purpose or an extra
+            // message arriving on an existing visit counts as a change.
+            var signature = '';
+            for (var i = 0; i < data.visits.length; i++) {
+                var s = data.visits[i];
+                signature += s.id + '~' +
+                             (s.name || '') + '~' +
+                             (s.purpose || '') + '~' +
+                             (s.extra_message || '') + '~' +
+                             (s.photo || '') + '~' +
+                             (s.is_new_visitor ? '1' : '0') + '||';
+            }
+
+            if (signature === drawnSignature) return;   // nothing new, leave the page alone
+
+            // --- Remember what the admin was typing before we redraw ---
+            var typedText = {};
+            var focusedId = null;
+            var caretAt = 0;
+
+            var openInputs = container.querySelectorAll('input[id^="reply-input-"]');
+            for (var k = 0; k < openInputs.length; k++) {
+                var box = openInputs[k];
+                var thisId = box.id.replace('reply-input-', '');
+                if (box.value) typedText[thisId] = box.value;
+                if (document.activeElement === box) {
+                    focusedId = thisId;
+                    caretAt = box.selectionStart;
+                }
+            }
+
+            // Draw one card per visitor
+            var html = '';
+            for (var j = 0; j < data.visits.length; j++) {
+                var v = data.visits[j];
+
+                html += '<div class="notification-card" id="notif-' + v.id + '">';
+
+                if (v.photo) {
+                    html += '<img src="' + v.photo + '" class="photo" alt="Visitor">';
+                } else {
+                    html += '<div class="photo"></div>';
+                }
+
+                html += '<div class="details">';
+                html += '  <div class="visitor-name">' + escapeHtml(v.name);
+                if (v.is_new_visitor) {
+                    html += ' <span class="badge new">new visitor</span>';
+                }
+                html += '</div>';
+
+                html += '  <div class="row"><span class="label">Purpose:</span> ' +
+                        escapeHtml(v.purpose || 'Not stated') + '</div>';
+
+                if (v.extra_message) {
+                    html += '  <div class="row extra"><span class="label">Extra message:</span> ' +
+                            escapeHtml(v.extra_message) + '</div>';
+                }
+
+                html += '  <div class="time">' + v.timestamp + '</div>';
+
+                html += '  <div class="reply-row">';
+                html += '    <input type="text" id="reply-input-' + v.id + '"';
+                html += '           placeholder="Type your reply to ' + escapeHtml(v.name) + '..."';
+                html += '           onfocus="isTyping=true" onblur="isTyping=false"';
+                html += '           onkeypress="if(event.key===\'Enter\') sendReply(' + v.id + ')" />';
+                html += '    <button class="btn btn-send" onclick="sendReply(' + v.id + ')">SEND</button>';
+                html += '  </div>';
+
+                html += '</div></div>';
+            }
+
+            container.innerHTML = html;
+            drawnSignature = signature;
+
+            // --- Put back whatever the admin had typed ---
+            // The card was rebuilt, so the input boxes are brand new. We copy
+            // the old text back in and return the cursor to where it was, so
+            // typing is never interrupted by a refresh.
+            for (var savedId in typedText) {
+                var restored = document.getElementById('reply-input-' + savedId);
+                if (restored) restored.value = typedText[savedId];
+            }
+
+            if (focusedId) {
+                var refocus = document.getElementById('reply-input-' + focusedId);
+                if (refocus) {
+                    refocus.focus();
+                    try {
+                        refocus.setSelectionRange(caretAt, caretAt);
+                    } catch (e) {
+                        // Some browsers refuse this on an empty box — harmless
+                    }
+                }
+            }
+        })
+        .catch(function (err) { console.error('Poll error:', err); });
+}
+
+pollNotifications();
+setInterval(pollNotifications, 3000);
+
+
+// ---------- Send a reply to the visitor ----------
+// The bot does NOT read this out word for word. The server rewords it
+// into third person first, so the bot reports what you said.
+
+function sendReply(visitId) {
+    var input = document.getElementById('reply-input-' + visitId);
+    var message = input.value.trim();
+
+    if (!message) {
+        alert('Type a reply first.');
+        return;
+    }
+
+    input.disabled = true;
+
+    fetch('/api/admin/reply', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            password: ADMIN_PASSWORD,
+            visit_id: visitId,
+            message: message
+        })
+    })
+    .then(function (r) { return r.json(); })
+    .then(function (data) {
+        if (data.status === 'success') {
+            var card = document.getElementById('notif-' + visitId);
+            if (card) {
+                var replyRow = card.querySelector('.reply-row');
+                replyRow.innerHTML =
+                    '<span class="replied-text">Sent. The bot said: "' +
+                    escapeHtml(data.spoken_reply) + '"</span>';
+            }
+            isTyping = false;
+            drawnSignature = null;   // force a redraw on the next poll
+        } else {
+            input.disabled = false;
+            alert('Error: ' + data.message);
+        }
+    })
+    .catch(function (err) {
+        input.disabled = false;
+        alert('Request failed: ' + err);
+    });
+}
+
+
+// ---------- Save your name, phone and email ----------
+
+function saveSettings() {
+    var payload = {
+        password:    ADMIN_PASSWORD,
+        admin_name:  document.getElementById('set-name').value.trim(),
+        admin_phone: document.getElementById('set-phone').value.trim(),
+        admin_email: document.getElementById('set-email').value.trim()
+    };
+
+    fetch('/api/admin/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    })
+    .then(function (r) { return r.json(); })
+    .then(function (data) {
+        var ok = document.getElementById('save-ok');
+        if (data.status === 'success') {
+            ok.textContent = 'Saved.';
+            setTimeout(function () { ok.textContent = ''; }, 3000);
+        } else {
+            alert('Error: ' + data.message);
+        }
+    })
+    .catch(function (err) { alert('Request failed: ' + err); });
+}
+
+
+// ---------- Show or hide the full conversation for one visit ----------
+// We remember which ones are open so the auto refresh below can put them
+// back the way the admin left them.
+
+var openConvos = [];
+
+function toggleConvo(visitId) {
+    var row = document.getElementById('convo-' + visitId);
+    var btn = document.getElementById('toggle-' + visitId);
+    if (!row || !btn) return;
+
+    var position = openConvos.indexOf(visitId);
+
+    if (row.style.display === 'none') {
+        row.style.display = '';
+        btn.textContent = 'HIDE';
+        if (position < 0) openConvos.push(visitId);
+    } else {
+        row.style.display = 'none';
+        btn.textContent = 'SHOW';
+        if (position >= 0) openConvos.splice(position, 1);
+    }
+}
+
+
+// ===================================================================
+// AUTO REFRESH THE WHOLE PANEL
+//
+// The live notification cards above already refresh on their own. This
+// part refreshes the three tables underneath — enrolled faces, the
+// summary, and the visitor log — so a new visitor appears in the log
+// without the admin pressing F5.
+//
+// We only redraw when something has actually changed, so the page does
+// not flicker and does not fight with the admin while they are typing.
+// ===================================================================
+
+var lastPanelSignature = null;
+var lastSuccessfulPoll = null;   // when we last heard back from the server
+
+function pollPanelData() {
+    // These tables have no input boxes in them, so it is safe to redraw
+    // them even while the admin is typing a reply up in the cards above.
+    fetch('/api/admin/panel_data')
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+            if (data.status !== 'success') return;
+
+            lastSuccessfulPoll = new Date();
+            flashLiveDot();
+
+            // A short summary of the data. If this string has not changed,
+            // nothing on screen needs updating.
+            var signature = buildSignature(data);
+            if (signature === lastPanelSignature) {
+                setLive('live, no change');
+                return;
+            }
+            lastPanelSignature = signature;
+
+            drawSummary(data.summary);
+            drawUsers(data.users);
+            drawLog(data.visits);
+
+            setLive('updated ' + lastSuccessfulPoll.toLocaleTimeString());
+        })
+        .catch(function (err) {
+            console.error('Panel refresh error:', err);
+            setLive('server not responding', true);
+        });
+}
+
+
+// ---------- The live indicator in the header ----------
+// This is here so you can SEE that the page is refreshing itself.
+// The dot flashes on every successful check. If it stops flashing,
+// or the pill turns red, the auto refresh has stopped.
+
+function setLive(text, isError) {
+    var pill = document.getElementById('live-pill');
+    var label = document.getElementById('live-text');
+    if (!pill || !label) return;
+
+    label.textContent = text;
+    if (isError) {
+        pill.classList.add('stale');
+    } else {
+        pill.classList.remove('stale');
+    }
+}
+
+function flashLiveDot() {
+    var dot = document.getElementById('live-dot');
+    if (!dot) return;
+    dot.classList.remove('flash');
+    void dot.offsetWidth;          // forces the browser to restart the animation
+    dot.classList.add('flash');
+}
+
+// Builds a short fingerprint of the data so we can tell when it changes
+function buildSignature(data) {
+    var parts = [data.users.length];
+
+    for (var i = 0; i < data.visits.length; i++) {
+        var v = data.visits[i];
+        parts.push(v.id + ':' + v.status + ':' +
+                   (v.purpose || '') + ':' +
+                   (v.extra_message || '') + ':' +
+                   (v.admin_reply || '') + ':' +
+                   v.conversation.length);
+    }
+
+    return parts.join('|');
+}
+
+function drawSummary(summary) {
+    document.getElementById('sum-users').textContent   = summary.users;
+    document.getElementById('sum-total').textContent   = summary.total;
+    document.getElementById('sum-replied').textContent = summary.replied;
+    document.getElementById('sum-timeout').textContent = summary.timeout;
+}
+
+function drawUsers(users) {
+    var tbody = document.getElementById('users-tbody');
+    var table = document.getElementById('users-table');
+    var empty = document.getElementById('users-empty');
+
+    document.getElementById('users-count').textContent = users.length + ' total';
+
+    if (users.length === 0) {
+        table.style.display = 'none';
+        empty.style.display = '';
+        tbody.innerHTML = '';
+        return;
+    }
+
+    table.style.display = '';
+    empty.style.display = 'none';
+
+    var html = '';
+    for (var i = 0; i < users.length; i++) {
+        var u = users[i];
+        var safeName = escapeHtml(u.name).replace(/'/g, "\\'");
+
+        html += '<tr id="user-row-' + u.id + '">';
+        html += '  <td>' + u.id + '</td>';
+        html += '  <td>' + escapeHtml(u.name) + '</td>';
+        html += '  <td><span class="badge ' + u.role + '">' + u.role + '</span></td>';
+        html += '  <td>' + u.enrolled_at + '</td>';
+        html += '  <td><button class="btn btn-del" onclick="deleteUser(' + u.id + ', \'' + safeName + '\')">DELETE</button></td>';
+        html += '</tr>';
+    }
+    tbody.innerHTML = html;
+}
+
+function drawLog(visits) {
+    var tbody = document.getElementById('log-tbody');
+    var table = document.getElementById('log-table');
+    var empty = document.getElementById('log-empty');
+
+    if (visits.length === 0) {
+        table.style.display = 'none';
+        empty.style.display = '';
+        tbody.innerHTML = '';
+        return;
+    }
+
+    table.style.display = '';
+    empty.style.display = 'none';
+
+    var html = '';
+
+    for (var i = 0; i < visits.length; i++) {
+        var v = visits[i];
+
+        // Was this visit's conversation open before the refresh?
+        var isOpen = openConvos.indexOf(v.id) >= 0;
+
+        // ----- the main row -----
+        html += '<tr>';
+        html += '  <td>' + v.id + '</td>';
+        html += '  <td>' + (v.photo ? '<img src="' + v.photo + '" class="log-photo" alt="">' : '—') + '</td>';
+        html += '  <td>' + escapeHtml(v.name);
+        if (v.is_new_visitor) html += '<br><span class="badge new">new</span>';
+        html += '  </td>';
+        html += '  <td>' + truncCell(v.purpose) + '</td>';
+        html += '  <td>' + truncCell(v.extra_message) + '</td>';
+        html += '  <td>' + truncCell(v.admin_reply) + '</td>';
+        html += '  <td><span class="badge ' + v.status + '">' + v.status + '</span></td>';
+        html += '  <td>' + v.timestamp + '</td>';
+        html += '  <td><button class="convo-toggle" onclick="toggleConvo(' + v.id + ')" id="toggle-' + v.id + '">' +
+                     (isOpen ? 'HIDE' : 'SHOW') + '</button></td>';
+        html += '</tr>';
+
+        // ----- the dropdown row with the full conversation -----
+        html += '<tr class="convo-row" id="convo-' + v.id + '"' +
+                (isOpen ? '' : ' style="display:none;"') + '>';
+        html += '  <td colspan="9">';
+
+        if (v.photo) {
+            html += '<img src="' + v.photo + '" class="convo-photo" alt="Visitor photo">';
+        }
+
+        if (v.conversation && v.conversation.length > 0) {
+            for (var j = 0; j < v.conversation.length; j++) {
+                var line = v.conversation[j];
+                html += '<div class="convo-line ' + line.speaker.toLowerCase() + '">';
+                html += '  <span class="who">' + escapeHtml(line.speaker) + ':</span>';
+                html += '  <span class="what">' + escapeHtml(line.text) + '</span>';
+                html += '</div>';
+            }
+        } else {
+            html += '<div class="empty">No conversation recorded for this visit.</div>';
+        }
+
+        if (v.spoken_reply) {
+            html += '<div class="convo-line bot" style="margin-top:10px; border-top:1px solid #00ff4122; padding-top:10px;">';
+            html += '  <span class="who">SPOKEN:</span>';
+            html += '  <span class="what">' + escapeHtml(v.spoken_reply) + '</span>';
+            html += '</div>';
+        }
+
+        html += '  </td>';
+        html += '</tr>';
+    }
+
+    tbody.innerHTML = html;
+}
+
+// Long text gets cut off in the table but stays readable on hover
+function truncCell(text) {
+    if (!text) return '—';
+    var safe = escapeHtml(text);
+    return '<span class="truncate" title="' + safe + '">' + safe + '</span>';
+}
+
+// Refresh the tables every 4 seconds
+pollPanelData();
+setInterval(pollPanelData, 4000);
+
+
+// ---------- Delete an enrolled face ----------
+
+function deleteUser(userId, userName) {
+    if (!confirm('Delete "' + userName + '" (ID ' + userId + ')? This cannot be undone.')) return;
+
+    fetch('/api/admin/delete_user/' + userId, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: ADMIN_PASSWORD })
+    })
+    .then(function (r) { return r.json(); })
+    .then(function (data) {
+        if (data.status === 'success') {
+            var row = document.getElementById('user-row-' + userId);
+            if (row) row.remove();
+        } else {
+            alert('Error: ' + data.message);
+        }
+    })
+    .catch(function (err) { alert('Request failed: ' + err); });
+}
+
+
+// ---------- Clear the visitor log ----------
+// Wipes every logged visit. Enrolled faces are NOT touched.
+
+function clearLog() {
+    if (!confirm('Clear the entire visitor log? Enrolled faces are kept. This cannot be undone.')) return;
+
+    fetch('/api/admin/clear_log', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: ADMIN_PASSWORD })
+    })
+    .then(function (r) { return r.json(); })
+    .then(function (data) {
+        if (data.status === 'success') {
+            lastPanelSignature = null;   // force the tables to redraw as empty
+            pollPanelData();
+        } else {
+            alert('Error: ' + data.message);
+        }
+    })
+    .catch(function (err) { alert('Request failed: ' + err); });
+}
+
+
+// ---------- Safety helper ----------
+// Visitor names and messages come from speech to text, so we escape them
+// before putting them into the page.
+
+function escapeHtml(text) {
+    var div = document.createElement('div');
+    div.textContent = text == null ? '' : String(text);
+    return div.innerHTML;
+}
+</script>
+
+</body>
+</html>
